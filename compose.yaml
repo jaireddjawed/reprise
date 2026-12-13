@@ -1,0 +1,24 @@
+# Local development services. Start with `pnpm db:up`.
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: laravel
+    ports:
+      # Localhost only, on 54320 so it doesn't clash with a Postgres already
+      # running on the machine. Override with POSTGRES_PORT.
+      - "127.0.0.1:${POSTGRES_PORT:-54320}:5432"
+    volumes:
+      # Postgres 18+ images keep data under a version subdirectory of this
+      # path, so mount the parent rather than /var/lib/postgresql/data.
+      - postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d laravel"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+volumes:
+  postgres:

@@ -9,7 +9,9 @@
     "lint": "turbo run lint",
     "types:check": "turbo run types:check",
     "generate": "turbo run generate",
-    "breaking": "turbo run breaking"
+    "breaking": "turbo run breaking",
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down"
   },
   "devDependencies": {
     "turbo": "^2"
