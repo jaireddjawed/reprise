@@ -1,101 +1,186 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Alert, StyleSheet, View } from 'react-native';
 
-import { AccountCard } from '@/components/account-card';
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
+import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { Button, Card, Chip, Label, Wordmark } from '@/components/ui';
+import { Colors, Radius, Spacing } from '@/constants/theme';
+import { displayName, useMe } from '@/hooks/use-me';
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
+const steps = [
+  { title: 'Draft', body: 'Build a roster from UFL players with your league.' },
+  { title: 'Set your lineup', body: 'Pick starters each week before kickoff.' },
+  { title: 'Score', body: 'Points come from real UFL box scores.' },
+];
+
+function comingSoon() {
+  Alert.alert('Coming soon', 'Leagues are next on the roadmap.');
+}
+
+export default function LeaguesScreen() {
+  const { user } = useMe();
+
   return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
+    <Screen>
+      <View style={styles.header}>
+        <Wordmark size="title" />
+        <Chip tone="accent">UFL</Chip>
+      </View>
+
+      <View style={styles.greeting}>
+        <Label>Welcome, {displayName(user)}</Label>
+        <ThemedText type="title">Your leagues</ThemedText>
+      </View>
+
+      <Card>
+        <View style={styles.emptyCount}>
+          <ThemedText type="stat" themeColor="textMuted">
+            00
+          </ThemedText>
+          <Label>Active leagues</Label>
+        </View>
+        <ThemedText themeColor="textSecondary">
+          Start a league with friends, or join one with an invite code.
+        </ThemedText>
+        <View style={styles.actions}>
+          <Button title="Create league" onPress={comingSoon} />
+          <Button title="Join with code" variant="secondary" onPress={comingSoon} />
+        </View>
+      </Card>
+
+      <View style={styles.section}>
+        <View style={styles.sectionHeader}>
+          <Label>Matchup</Label>
+          <Chip>Preview</Chip>
+        </View>
+        <Card style={styles.matchup}>
+          <MatchupRow team="Your team" manager={displayName(user)} score="0.00" leading />
+          <View style={styles.probability}>
+            <View style={[styles.probabilityFill, { flex: 1 }]} />
+            <View style={[styles.probabilityRest, { flex: 1 }]} />
+          </View>
+          <MatchupRow team="Opponent" manager="TBD" score="0.00" />
+        </Card>
+      </View>
+
+      <View style={styles.section}>
+        <Label>How it works</Label>
+        <Card>
+          {steps.map((step, index) => (
+            <View key={step.title} style={styles.step}>
+              <ThemedText type="bodyStrong" themeColor="accent">
+                {String(index + 1).padStart(2, '0')}
+              </ThemedText>
+              <View style={styles.stepText}>
+                <ThemedText type="bodyStrong">{step.title}</ThemedText>
+                <ThemedText type="small" themeColor="textSecondary">
+                  {step.body}
+                </ThemedText>
+              </View>
+            </View>
+          ))}
+        </Card>
+      </View>
+    </Screen>
   );
 }
 
-export default function HomeScreen() {
+function MatchupRow({
+  team,
+  manager,
+  score,
+  leading,
+}: {
+  team: string;
+  manager: string;
+  score: string;
+  leading?: boolean;
+}) {
   return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
-
-        <ThemedText type="code" style={styles.code}>
-          get started
+    <View style={styles.matchupRow}>
+      <View style={[styles.teamBadge, leading && styles.teamBadgeLeading]}>
+        <ThemedText type="label" themeColor={leading ? 'onAccent' : 'textSecondary'}>
+          {team.slice(0, 2)}
         </ThemedText>
-
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
-
-        <AccountCard />
-
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+      </View>
+      <View style={styles.teamText}>
+        <ThemedText type="bodyStrong">{team}</ThemedText>
+        <ThemedText type="small" themeColor="textSecondary">
+          {manager}
+        </ThemedText>
+      </View>
+      <ThemedText type="stat" themeColor={leading ? 'text' : 'textSecondary'}>
+        {score}
+      </ThemedText>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
+  header: {
     flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
+  greeting: {
+    gap: Spacing.one,
+  },
+  emptyCount: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: Spacing.two,
+  },
+  actions: {
+    gap: Spacing.two,
+  },
+  section: {
+    gap: Spacing.two,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  matchup: {
+    gap: Spacing.three,
+  },
+  matchupRow: {
+    flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
   },
-  heroSection: {
+  teamBadge: {
+    width: 40,
+    height: 40,
+    borderRadius: Radius.medium,
+    backgroundColor: Colors.surfaceRaised,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  teamBadgeLeading: {
+    backgroundColor: Colors.accent,
+  },
+  teamText: {
     flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
   },
-  title: {
-    textAlign: 'center',
+  probability: {
+    flexDirection: 'row',
+    height: 4,
+    borderRadius: 2,
+    overflow: 'hidden',
+    gap: 2,
   },
-  code: {
-    textTransform: 'uppercase',
+  probabilityFill: {
+    backgroundColor: Colors.accent,
   },
-  stepContainer: {
+  probabilityRest: {
+    backgroundColor: Colors.surfaceRaised,
+  },
+  step: {
+    flexDirection: 'row',
     gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
+  },
+  stepText: {
+    flex: 1,
+    gap: Spacing.half,
   },
 });
