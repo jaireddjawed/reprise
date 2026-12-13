@@ -7,7 +7,9 @@
     "build": "turbo run build",
     "check": "turbo run check",
     "lint": "turbo run lint",
-    "types:check": "turbo run types:check"
+    "types:check": "turbo run types:check",
+    "generate": "turbo run generate",
+    "breaking": "turbo run breaking"
   },
   "devDependencies": {
     "turbo": "^2"

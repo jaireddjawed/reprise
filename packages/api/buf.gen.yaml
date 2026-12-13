@@ -1,0 +1,18 @@
+version: v2
+managed:
+  enabled: true
+  override:
+    - file_option: go_package_prefix
+      value: app/gen
+clean: true
+plugins:
+  # Go generators are pinned as tools in apps/api/go.mod.
+  - local: ["go", "-C", "../../apps/api", "tool", "protoc-gen-go"]
+    out: ../../apps/api/gen
+    opt: paths=source_relative
+  - local: ["go", "-C", "../../apps/api", "tool", "protoc-gen-connect-go"]
+    out: ../../apps/api/gen
+    opt: paths=source_relative
+  - local: protoc-gen-es
+    out: src/gen
+    opt: target=ts
