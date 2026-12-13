@@ -2,8 +2,9 @@ import { useSignUp } from '@clerk/expo';
 import { Link } from 'expo-router';
 import { useState } from 'react';
 
-import { AuthScreen, Button, ErrorText, Field, GoogleButton } from '@/components/auth-form';
+import { AuthScreen, GoogleButton } from '@/components/auth-form';
 import { ThemedText } from '@/components/themed-text';
+import { Button, Divider, ErrorText, Field } from '@/components/ui';
 
 export default function SignUpScreen() {
   const { signUp, errors, fetchStatus } = useSignUp();
@@ -34,12 +35,12 @@ export default function SignUpScreen() {
 
   if (awaitingCode) {
     return (
-      <AuthScreen title="Verify your email">
-        <ThemedText themeColor="textSecondary">We sent a code to {emailAddress}.</ThemedText>
+      <AuthScreen title="Verify your email" subtitle={`We sent a code to ${emailAddress}.`}>
         <Field
           label="Code"
           value={code}
           onChangeText={setCode}
+          placeholder="000000"
           keyboardType="number-pad"
           autoComplete="one-time-code"
           textContentType="oneTimeCode"
@@ -47,22 +48,29 @@ export default function SignUpScreen() {
         />
         {globalError ? <ErrorText>{globalError}</ErrorText> : null}
         <Button title="Verify" loading={busy} disabled={!code} onPress={submitCode} />
-        <Button
-          title="Send a new code"
-          variant="secondary"
-          onPress={() => signUp.verifications.sendEmailCode()}
-        />
+        <Button title="Send a new code" variant="ghost" onPress={() => signUp.verifications.sendEmailCode()} />
       </AuthScreen>
     );
   }
 
   return (
-    <AuthScreen title="Create account">
+    <AuthScreen
+      title="Join the league"
+      subtitle="Draft a roster. Talk trash. Win the spring."
+      footer={
+        <Link href="/sign-in" replace>
+          <ThemedText type="small" themeColor="textSecondary">
+            Have an account? <ThemedText type="link">Sign in</ThemedText>
+          </ThemedText>
+        </Link>
+      }>
       <GoogleButton />
+      <Divider label="or" />
       <Field
         label="Email"
         value={emailAddress}
         onChangeText={setEmailAddress}
+        placeholder="you@example.com"
         autoCapitalize="none"
         autoComplete="email"
         keyboardType="email-address"
@@ -73,21 +81,14 @@ export default function SignUpScreen() {
         label="Password"
         value={password}
         onChangeText={setPassword}
+        placeholder="8+ characters"
         secureTextEntry
         autoComplete="new-password"
         textContentType="newPassword"
         error={errors.fields.password?.message}
       />
       {globalError ? <ErrorText>{globalError}</ErrorText> : null}
-      <Button
-        title="Sign up"
-        loading={busy}
-        disabled={!emailAddress || !password}
-        onPress={submitDetails}
-      />
-      <Link href="/sign-in" replace>
-        <ThemedText type="linkPrimary">Already have an account? Sign in</ThemedText>
-      </Link>
+      <Button title="Create account" loading={busy} disabled={!emailAddress || !password} onPress={submitDetails} />
     </AuthScreen>
   );
 }

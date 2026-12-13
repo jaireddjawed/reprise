@@ -2,8 +2,9 @@ import { useSignIn } from '@clerk/expo';
 import { Link } from 'expo-router';
 import { useState } from 'react';
 
-import { AuthScreen, Button, ErrorText, Field, GoogleButton } from '@/components/auth-form';
+import { AuthScreen, GoogleButton } from '@/components/auth-form';
 import { ThemedText } from '@/components/themed-text';
+import { Button, Divider, ErrorText, Field } from '@/components/ui';
 
 export default function SignInScreen() {
   const { signIn, errors, fetchStatus } = useSignIn();
@@ -39,14 +40,12 @@ export default function SignInScreen() {
 
   if (signIn.status === 'needs_client_trust') {
     return (
-      <AuthScreen title="Check your email">
-        <ThemedText themeColor="textSecondary">
-          We sent a code to {emailAddress} to confirm this device.
-        </ThemedText>
+      <AuthScreen title="Check your email" subtitle={`We sent a code to ${emailAddress} to confirm this device.`}>
         <Field
           label="Code"
           value={code}
           onChangeText={setCode}
+          placeholder="000000"
           keyboardType="number-pad"
           autoComplete="one-time-code"
           textContentType="oneTimeCode"
@@ -54,19 +53,30 @@ export default function SignInScreen() {
         />
         {globalError ? <ErrorText>{globalError}</ErrorText> : null}
         <Button title="Verify" loading={busy} disabled={!code} onPress={submitCode} />
-        <Button title="Send a new code" variant="secondary" onPress={() => signIn.mfa.sendEmailCode()} />
-        <Button title="Start over" variant="secondary" onPress={() => signIn.reset()} />
+        <Button title="Send a new code" variant="ghost" onPress={() => signIn.mfa.sendEmailCode()} />
+        <Button title="Start over" variant="ghost" onPress={() => signIn.reset()} />
       </AuthScreen>
     );
   }
 
   return (
-    <AuthScreen title="Sign in">
+    <AuthScreen
+      title="Welcome back"
+      subtitle="Sign in to set your lineup."
+      footer={
+        <Link href="/sign-up" replace>
+          <ThemedText type="small" themeColor="textSecondary">
+            New here? <ThemedText type="link">Create an account</ThemedText>
+          </ThemedText>
+        </Link>
+      }>
       <GoogleButton />
+      <Divider label="or" />
       <Field
         label="Email"
         value={emailAddress}
         onChangeText={setEmailAddress}
+        placeholder="you@example.com"
         autoCapitalize="none"
         autoComplete="email"
         keyboardType="email-address"
@@ -77,21 +87,14 @@ export default function SignInScreen() {
         label="Password"
         value={password}
         onChangeText={setPassword}
+        placeholder="••••••••"
         secureTextEntry
         autoComplete="current-password"
         textContentType="password"
         error={errors.fields.password?.message}
       />
       {globalError ? <ErrorText>{globalError}</ErrorText> : null}
-      <Button
-        title="Sign in"
-        loading={busy}
-        disabled={!emailAddress || !password}
-        onPress={submitPassword}
-      />
-      <Link href="/sign-up" replace>
-        <ThemedText type="linkPrimary">Don&apos;t have an account? Sign up</ThemedText>
-      </Link>
+      <Button title="Sign in" loading={busy} disabled={!emailAddress || !password} onPress={submitPassword} />
     </AuthScreen>
   );
 }

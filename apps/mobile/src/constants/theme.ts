@@ -1,55 +1,33 @@
-/**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://unistyl.es/), etc.
- */
-
-import '@/global.css';
-
 import { Platform } from 'react-native';
 
+// Dark-first palette: layered blue-black surfaces with one electric accent.
+// Win/loss/live colors are reserved for scoring states.
 export const Colors = {
-  light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
-  },
-  dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
-  },
+  background: '#0A0D12',
+  surface: '#12161E',
+  surfaceRaised: '#1A202B',
+  border: '#252D3A',
+  text: '#E9EDF3',
+  textSecondary: '#8691A3',
+  textMuted: '#556070',
+  accent: '#C6F432',
+  onAccent: '#0A0D12',
+  win: '#3DDC97',
+  loss: '#FF5468',
+  live: '#FF5468',
+  warning: '#FFB020',
 } as const;
 
-export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
+export type ThemeColor = keyof typeof Colors;
 
-export const Fonts = Platform.select({
-  ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
-    sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
-    serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
-    rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
-    mono: 'ui-monospace',
-  },
-  default: {
-    sans: 'normal',
-    serif: 'serif',
-    rounded: 'normal',
-    mono: 'monospace',
-  },
-  web: {
-    sans: 'var(--font-display)',
-    serif: 'var(--font-serif)',
-    rounded: 'var(--font-rounded)',
-    mono: 'var(--font-mono)',
-  },
-});
+// IBM Plex Mono, one file per weight. Android ignores fontWeight for custom
+// fonts, so styles pick the weight by family name instead.
+export const Fonts = {
+  regular: 'IBMPlexMono_400Regular',
+  medium: 'IBMPlexMono_500Medium',
+  semiBold: 'IBMPlexMono_600SemiBold',
+  bold: 'IBMPlexMono_700Bold',
+} as const;
 
 export const Spacing = {
   half: 2,
@@ -61,5 +39,11 @@ export const Spacing = {
   six: 64,
 } as const;
 
+export const Radius = {
+  small: 6,
+  medium: 10,
+  large: 16,
+} as const;
+
 export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
-export const MaxContentWidth = 800;
+export const MaxContentWidth = 640;
