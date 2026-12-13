@@ -4,9 +4,14 @@ go 1.27
 
 ignore ./node_modules
 
-require go.laravel.com v0.3.0
+require (
+	github.com/clerk/clerk-sdk-go/v2 v2.11.1
+	github.com/go-jose/go-jose/v4 v4.1.6
+	go.laravel.com v0.3.0
+)
 
 require (
+	connectrpc.com/connect v1.21.1 // indirect
 	github.com/cenkalti/backoff/v5 v5.0.3 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/gabriel-vasile/mimetype v1.4.16 // indirect
@@ -43,4 +48,9 @@ require (
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20260928230214-8a89bd6388cc // indirect
 	google.golang.org/grpc v1.83.2 // indirect
 	google.golang.org/protobuf v1.36.12 // indirect
+)
+
+tool (
+	connectrpc.com/connect/cmd/protoc-gen-connect-go
+	google.golang.org/protobuf/cmd/protoc-gen-go
 )

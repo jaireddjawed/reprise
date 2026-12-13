@@ -3,21 +3,46 @@
   "ui": "tui",
   "tasks": {
     "build": {
-      "dependsOn": ["^build"],
-      "outputs": ["public/build/**", "bootstrap/ssr/**", "dist/**"]
+      "dependsOn": [
+        "^build",
+        "^generate"
+      ],
+      "outputs": [
+        "public/build/**",
+        "bootstrap/ssr/**",
+        "dist/**"
+      ]
     },
     "dev": {
       "cache": false,
-      "persistent": true
+      "persistent": true,
+      "dependsOn": [
+        "^generate"
+      ]
     },
     "check": {
-      "dependsOn": ["^build"]
+      "dependsOn": [
+        "^build",
+        "^generate"
+      ]
     },
     "lint": {
-      "dependsOn": ["^build"]
+      "dependsOn": [
+        "^build",
+        "^generate"
+      ]
     },
     "types:check": {
-      "dependsOn": ["^build"]
+      "dependsOn": [
+        "^build",
+        "^generate"
+      ]
+    },
+    "generate": {
+      "cache": false
+    },
+    "breaking": {
+      "cache": false
     }
   }
 }

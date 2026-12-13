@@ -1,5 +1,13 @@
 packages:
   - "apps/*"
+  - "packages/*"
 
 overrides:
   vite: "npm:@voidzero-dev/vite-plus-core@8.3.8001"
+
+# browser-tabs-lock and core-js only print banners; @bufbuild/buf only swaps
+# its JS launcher for the native binary, which it finds at runtime anyway.
+allowBuilds:
+  "@bufbuild/buf": false
+  browser-tabs-lock: false
+  core-js: false
